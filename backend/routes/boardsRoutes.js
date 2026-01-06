@@ -1,0 +1,21 @@
+import express from 'express';
+import auth from '../middleware/auth.js';
+import {
+  getBoards,
+  getBoardById,
+  createBoard,
+  updateBoard,
+  deleteBoard,
+} from '../controllers/boardController.js';
+
+const router = express.Router();
+
+router.get('/', auth, getBoards);
+router.get('/:id', auth, getBoardById);
+router.post('/', auth, createBoard);
+router.put('/:id', auth, updateBoard);
+router.delete('/:id', auth, deleteBoard);
+
+export default router;
+
+
