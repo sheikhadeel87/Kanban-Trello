@@ -1,39 +1,51 @@
 import mongoose from 'mongoose';
 
 const taskSchema = new mongoose.Schema({
-
-title: {
+  title: {
     type: String,
     required: true,
-},
-descriptiption:{
+    trim: true,
+  },
+  description: {
     type: String,
-},
-status: {
+  },
+  status: {
     type: String,
     enum: ['todo', 'in_progress', 'completed'],
     default: 'todo',
-},
-board: {
+  },
+  board: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Board',
     required: true,
-},
-assignedTo: {
+  },
+  assignedTo: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+  ],
+  createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-},
-attachment: {
+    required: true,
+  },
+  attachment: {
     type: String,
-},
-order: {
+  },
+  order: {
     type: Number,
     default: 0,
-}
-
-},{
-    timestamps: true,
+  },
+}, {
+  timestamps: true,
 });
 
-const Task = mongoose.model('Task', taskSchema)
+// Index for faster queries
+taskSchema.index({ board: 1 });
+taskSchema.index({ assignedTo: 1 });
+taskSchema.index({ createdBy: 1 });
+taskSchema.index({ status: 1 });
+
+const Task = mongoose.model('Task', taskSchema);
 export default Task;
