@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 
 // Routes
 import authRoutes from './routes/authRoutes.js';
+import workspaceRoutes from './routes/workspaceRoutes.js';
 import boardsRoutes from './routes/boardsRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -15,6 +16,7 @@ const app = express();
 
 // Middleware
 app.use(cors());
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Test route
@@ -24,15 +26,34 @@ app.get('/', (req, res) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/workspaces', workspaceRoutes);
 app.use('/api/boards', boardsRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/users', userRoutes);
-
 // MongoDB Connection
-mongoose
-  .connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/Kanban-Trello')
-  .then(() => console.log('MongoDB Connected'))
-  .catch((err) => console.log('MongoDB connection error:', err));
+const connectDB = async () => {
+  try {
+    const conn = await mongoose.connect(
+      process.env.MONGODB_URI || 'mongodb://localhost:27017/Kanban-Trello',
+      {
+        serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
+      }
+    );
+    console.log(`MongoDB Connected: ${conn.connection.host}`);
+  } catch (err) {
+    console.error('MongoDB connection error:', err.message);
+    if (err.message.includes('IP')) {
+      console.error('\n⚠️  IP Whitelist Issue:');
+      console.error('1. Go to MongoDB Atlas → Network Access');
+      console.error('2. Click "Add IP Address"');
+      console.error('3. Add your current IP or use 0.0.0.0/0 (development only)');
+      console.error('4. Wait 1-2 minutes for changes to propagate\n');
+    }
+    process.exit(1);
+  }
+};
+
+connectDB();
 
 // Start Server (ONLY ONCE)
 const PORT = process.env.PORT || 5005;

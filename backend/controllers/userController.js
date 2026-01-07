@@ -7,14 +7,12 @@ dotenv.config();
 
 export const getAllUsers = async (req, res) => {
   try {
-    const user = await User.find();
-    if (!user) {
-      return res.status(400).json({ msg: 'no user found' });
-    }
-    return res.status(200).json({ user });
+    const users = await User.find().select('-password');
+    // Return array directly for consistency with other APIs
+    return res.status(200).json(users);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ msg: err });
+    console.error(err);
+    res.status(500).json({ msg: 'Server error' });
   }
 };
 
@@ -90,10 +88,12 @@ export const createUser = async (req, res) => {
 export const updateUserById = async (req, res) => {
   try {
     const id = req.params.id;
-    const { name, email, password, createdAt, role } = req.body;
+    
+    const { name, email, role } = req.body;
+    console.log("BODY:", req.body);
     const updated = await User.findByIdAndUpdate(
       id,
-      { name, email, password, createdAt, role },
+      { name, email, role },
       { new: true }
     );
     if (!updated) {
